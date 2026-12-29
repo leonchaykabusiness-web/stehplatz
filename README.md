@@ -1,6 +1,6 @@
 # Stehplatz
 
-Kannst du hier sitzen, bis der Bus kommt? Die Seite zeigt für jede Berliner Bushaltestelle, ob dort eine Bank steht, wie lange man tagsüber wartet und wo auf derselben Linie die nächste Bank ist.
+Kannst du hier sitzen, bis der Bus kommt? Die Seite zeigt für jede Berliner Bushaltestelle, ob dort eine Bank steht, wie lange man tagsüber wartet und wo auf derselben Linie die nächste Bank ist. Dazu kommen Dach und Gegenrichtung und ein Zettel in großer Schrift zum Ausdrucken.
 
 Beitrag zum Open-Data-Ideenwettbewerb Berlin 2026/27 von Leon Chayka.
 

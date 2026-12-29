@@ -23,6 +23,29 @@ function setze(z, sofort) {
   const a = haltung, t0 = performance.now(), s = n => { const t = Math.min(1, Math.max(0, (n - t0) / 520)), e = t < .5 ? 2 * t * t : 1 - (2 - 2 * t) ** 2 / 2; figur(a + (z - a) * e); if (t < 1) lauf = requestAnimationFrame(s); }; lauf = requestAnimationFrame(s);
 }
 
+/* ---------- Warte mit: Aus der Wartezeit werden ein paar Sekunden, eine Minute dauert eine halbe ---------- */
+const MUEDE = [45, 52, 57, 94, 47, 123, 54, 152, 46, 60, 53, 84, 58, 106], mitText = m => `Warte ${m} ${m === 1 ? 'Minute' : 'Minuten'} mit`;
+let warteLauf = 0, warteUhr = 0;
+function wartend(minute, sek, bank) {
+  const m = bank ? 0 : Math.min(1, minute / 18), ab = bank ? 0 : Math.min(1, Math.max(0, minute - 7)), w = Math.sin(sek * 1.7) * (bank ? 0 : 1 + 2 * m), P = bank ? SITZT : STEHT, p = P.map((v, i) => v + (bank ? 0 : (MUEDE[i] - v) * m) + (i === 2 || i === 0 ? w : 0));
+  if (bank) p[6] += Math.sin(sek * 2.2) * 9;
+  $('koerper').setAttribute('d', `M${p[0]} ${p[1]}L${p[2]} ${p[3]}L${p[4]} ${p[5]}L${p[6]} ${p[7]}`); $('arm').setAttribute('d', `M${p[8]} ${p[9]}L${p[10]} ${p[11]}L${p[12]} ${p[13]}`);
+  $('kopf').setAttribute('cx', p[0] + 1 + 8 * m); $('kopf').setAttribute('cy', p[1] - 22 + 4 * m);
+  $('tasche').setAttribute('transform', bank ? 'translate(94 126)' : `translate(${p[12] + (88 - p[12]) * ab} ${p[13] + (112 - p[13]) * ab})`);
+}
+/* Bricht ab und stellt das Bild wieder auf die gewählte Haltestelle */
+function warteEnde(zurueck) {
+  cancelAnimationFrame(warteLauf); clearTimeout(warteUhr); warteLauf = warteUhr = 0; $('mitstand').textContent = ''; if (!zurueck) return;
+  const h = H[wahl], [nr, takt] = h.linien[linie], sz = $('szene'); figur(h.bank === 1 ? 1 : 0); sz.style.setProperty('--t', Math.min(takt, 36)); sz.classList.toggle('bald', takt < 13); $('busschild').innerHTML = `<b>${esc(nr)}</b> ${takt} Minuten`; $('mit').textContent = mitText(takt);
+}
+$('mit').onclick = async () => {
+  try { await bereit(); } catch { return; } if (wahl < 0) return; if (warteLauf || warteUhr) return warteEnde(true);
+  const h = H[wahl], [nr, takt] = h.linien[linie], sz = $('szene'), bank = h.bank === 1, dauer = Math.min(12, Math.max(4, takt / 2)) * 1000; cancelAnimationFrame(lauf); sz.classList.remove('faehrt'); $('mitstand').textContent = '';
+  const da = () => { warteLauf = 0; figur(0); sz.style.setProperty('--t', 0); sz.classList.add('bald'); $('busschild').innerHTML = `<b>${esc(nr)}</b> ist da`; $('mitstand').textContent = `${takt} Minuten ${bank ? 'im Sitzen' : h.bank ? 'gewartet' : 'im Stehen'}.`; $('mit').textContent = 'Zurück'; warteUhr = setTimeout(() => warteEnde(true), 9000); };
+  if (ruhig) return da(); $('mit').textContent = 'Anhalten'; const t0 = performance.now();
+  const s = n => { const t = Math.min(1, Math.max(0, (n - t0) / dauer)), rest = takt * (1 - t); if (t === 1) return da(); wartend(takt - rest, (n - t0) / 1000, bank); sz.style.setProperty('--t', Math.min(36, rest)); sz.classList.toggle('bald', rest < 13); $('busschild').innerHTML = `<b>${esc(nr)}</b> noch ${Math.ceil(rest)} Min.`; warteLauf = requestAnimationFrame(s); }; warteLauf = requestAnimationFrame(s);
+};
+
 /* ---------- Ansicht einer Haltestelle ---------- */
 const klein = z => `<svg viewBox="0 0 110 160" aria-hidden="true"><use href="#${['steht', 'sitzt', 'unklar'][z]}"/></svg>`;
 function zeige(sofort) {
@@ -32,6 +55,7 @@ function zeige(sofort) {
   $('busschild').innerHTML = `<b>${esc(nr)}</b> ${takt ? `${takt} Minuten` : 'fährt selten'}`;
   $('druckort').textContent = `${name(wahl)}, ${steigname(wahl)}`;
   $('haupt').textContent = ['Hier wartest du im Stehen.', 'Hier kannst du sitzen.', 'Ob hier eine Bank steht, ist unklar.'][h.bank];
+  $('dachwort').textContent = [['Ein Dach gibt es auch nicht.', 'Immerhin unter einem Dach.', 'Ob es ein Dach gibt, ist unklar.'], ['Ein Dach gibt es nicht.', 'Und du hast ein Dach über dem Kopf.', 'Ob es ein Dach gibt, ist unklar.'], ['Ein Dach gibt es nicht.', 'Ein Dach gibt es.', 'Ob es ein Dach gibt, ist auch unklar.']][h.bank][h.dach];
   $('warten').textContent = takt ? `Wer den Bus der Linie ${nr} knapp verpasst, wartet tagsüber meist ${takt} Minuten.${pause ? ` Aber zwischen ${uhr(pause[0])} und ${uhr(pause[1])} Uhr kommt hier kein Bus dieser Linie.` : ''}` : `Die Linie ${nr} fährt hier zwischen 9 und 18 Uhr nur ${n === 1 ? 'ein' : n === 2 ? 'zwei' : n === 3 ? 'drei' : n}mal.`;
   let a = '';
   if (h.bank === 2) a = 'Die Einträge dazu widersprechen sich oder fehlen. ';
@@ -41,6 +65,9 @@ function zeige(sofort) {
     else a += 'In Laufweite hat auf diesen Linien keine andere Haltestelle eine bekannte Bank.';
   }
   $('ausweg').innerHTML = a; $('ausweg').hidden = !a;
+  const g = gegenueber(); $('zurueck').hidden = !g;
+  if (g) $('zurueck').innerHTML = `${h.bank === g.bank && h.bank < 2 ? ['In der Gegenrichtung fehlt sie auch', 'Auch in der Gegenrichtung gibt es eine Bank'][h.bank] : ['In der Gegenrichtung fehlt die Bank', 'In der Gegenrichtung gibt es eine Bank', 'In der Gegenrichtung ist es unklar'][g.bank]}: <button type="button" class="link" data-zu="${g.i}">Richtung ${esc(g.ziel)}</button>`;
+  warteEnde(); $('mit').hidden = !takt; $('mit').textContent = mitText(takt);
   $('linien').innerHTML = h.linien.length > 1 ? h.linien.map(([l], i) => `<button type="button" aria-pressed="${i === linie}" data-l="${i}">${esc(l)}</button>`).join('') : ''; $('linien').hidden = h.linien.length < 2;
   /* Die Linie als Perlschnur */
   const w = WEGE[weg], p = w ? w[2].indexOf(wahl) : -1;
@@ -52,6 +79,12 @@ function zeige(sofort) {
     $('ganz').innerHTML = `${k0 ? `Auf dem ganzen Weg ${k0 === 1 ? 'hat eine' : 'haben ' + k0} von ${alle.length} Haltestellen keine Bank${k2 ? `, bei ${k2 === 1 ? 'einer' : k2} ist es unklar` : ''}` : k2 ? `Auf dem ganzen Weg haben ${alle.length - k2} von ${alle.length} Haltestellen eine Bank, bei ${k2 === 1 ? 'einer' : k2} ist es unklar` : `Auf dem ganzen Weg haben alle ${alle.length} Haltestellen eine Bank`}. ${n > 9 ? `<button type="button" class="link" id="alle">${ganz ? 'Weniger zeigen' : 'Alle zeigen'}</button>` : ''}`;
   }
   brief(); stadtNeu?.();
+}
+/* Dieselbe Haltestelle und Linie, aber zurück. Bei mehreren zählt der nächste Steig, Endhalte zählen nicht. */
+function gegenueber() {
+  const h = H[wahl], nr = h.linien[linie][0], z = ziel(h, linie); let b = null;
+  for (const i of jeOrt[h.ort]) { if (i === wahl) continue; const g = H[i], k = g.linien.findIndex((l, k) => l[0] === nr && ziel(g, k) !== z && ziel(g, k) !== name(i)), d = Math.hypot(g.x - h.x, g.y - h.y); if (k >= 0 && (!b || d < b.d)) b = { i, d, bank: g.bank, ziel: ziel(g, k) }; }
+  return b;
 }
 const steigname = i => { const h = H[i], z = ziel(h), da = (q, k) => ziel(h, k) === z, l = h.linien.filter(da).map(q => q[0]), r = h.linien.filter((q, k) => !da(q, k)).map(q => q[0]); return z ? `Richtung ${z}: ${l.join(', ')}${r.length ? `, auch ${r.slice(0, 5).join(', ')}` : ''}` : [...l, ...r].join(', '); };
 /* Führen zwei Steige in dieselbe Richtung, unterscheidet sie die Bank */
@@ -80,7 +113,9 @@ $('halt').oninput = async e => {
   try { await bereit(); } catch { return; } finally { clearTimeout(noch); }
   if (noch) $('fehler').textContent = ''; if (t === $('halt').value) document.activeElement === $('halt') ? liste(suche(t)) : klaeren();
 };
-$('halt').onfocus = e => { e.target.select(); bereit(); };
+$('halt').onfocus = e => { e.target.select(); bereit().catch(() => {}); };
+/* Nach einer Auswahl ist das Feld noch aktiv, ein Klick soll neu anfangen */
+$('halt').onclick = e => { if (!getippt) e.target.select(); };
 /* Wer den Namen tippt und weitergeht, soll nicht die alte Antwort unter dem neuen Namen lesen: eindeutige Treffer übernehmen, sonst zurück */
 const klaeren = () => { liste([]); const t = $('halt').value; if (!H || wahl < 0 || document.activeElement === $('halt') || t === name(wahl)) return; const q = schlicht(t), L = suche(t); if (L.length && (L.length === 1 || rang(' ' + schlicht(ORTE[L[0]][0]), q) === 0)) nimm(L[0]); else { $('halt').value = name(wahl); getippt = false; } };
 $('halt').onblur = () => setTimeout(klaeren, 160);
@@ -123,6 +158,15 @@ $('teilen').onclick = async () => {
   if (navigator.share && matchMedia('(pointer: coarse)').matches) { try { await navigator.share({ title: `Bushaltestelle ${name(wahl)}`, url }); return; } catch (e) { if (e.name === 'AbortError') return; } }
   try { await navigator.clipboard.writeText(url); $('geteilt').textContent = 'Link ist kopiert.'; } catch { history.replaceState(null, '', url); $('geteilt').textContent = 'Der Link steht jetzt oben in der Adresszeile.'; }
 };
+
+/* ---------- Zettel für die Küche oder die Handtasche ---------- */
+$('zetteln').onclick = async () => {
+  try { await bereit(); } catch { return; }
+  const h = H[wahl], [nr, takt] = h.linien[linie], g = gegenueber(), z = ziel(h, linie), punkt = (a, b) => `<li><b>${a}</b> ${b}</li>`;
+  $('zettel').innerHTML = `<h2>${esc(name(wahl))}</h2><p>Bus ${esc(nr)}${z ? ` Richtung ${esc(z)}` : ''}</p><div>${klein(h.bank)}<p>${['Keine Bank', 'Mit Bank', 'Bank unklar'][h.bank]}<br>${['Kein Dach', 'Mit Dach', 'Dach unklar'][h.dach]}</p></div><ul>${punkt('Der Bus kommt', takt ? `meist alle ${takt} Minuten.` : 'nur selten. Bitte vorher in den Fahrplan schauen.')}${h.bank !== 1 && h.aus ? punkt('Nächste Bank:', `${esc(name(h.aus[0]))}, ${Math.abs(h.aus[3]) === 1 ? 'einen Halt' : wort(Math.abs(h.aus[3])) + ' Halte'} ${h.aus[3] < 0 ? 'früher' : 'später'}${h.linien.length > 1 ? ` auf der Linie ${esc(h.aus[2])}` : ''}. Zu Fuß ${fz(rund(h.aus[1]))} m.`) : ''}${g ? punkt('Zurück', `Richtung ${esc(g.ziel)}: ${['keine Bank', 'mit Bank', 'Bank unklar'][g.bank]}.`) : ''}</ul><small>Tagsüber zwischen 9 und 18 Uhr, Stand 28. Dezember 2026. Die Angaben zu Bank und Dach haben Freiwillige in OpenStreetMap eingetragen. Bitte einmal vor Ort nachsehen.${location.protocol === 'https:' ? ' ' + esc(location.host + location.pathname) : ''}</small>`;
+  document.documentElement.classList.add('zettel'); print();
+};
+addEventListener('afterprint', () => document.documentElement.classList.remove('zettel'));
 
 /* ---------- Text an die Verwaltung ---------- */
 function brief() {
