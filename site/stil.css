@@ -78,6 +78,15 @@ select{appearance:none;padding-right:44px;text-overflow:ellipsis;background:#fff
  #schnur em{margin:0 0 6px 106px}#naehe button{grid-template-columns:minmax(0,1fr)}#ganz{margin-top:18px}#schnur.ganz{row-gap:0}#schnur.ganz li:nth-child(9n+1):not(:first-child)::before{left:73px}#schnur.ganz li:nth-child(9n):not(:last-child)::after{display:none}}
 @media(max-width:40em){body{font-size:1.1875rem}.rand{padding-inline:18px}.mit #mitstand{right:18px}.szene{--a:128px;--b:92px;--r:44px}.szene .mensch{left:56px}.szene.bald #busschild{right:auto;left:var(--l)}.schild{left:0}.reihen li{grid-template-columns:minmax(0,1fr)}.leute{grid-template-columns:repeat(20,minmax(0,1fr));padding:0}.einstieg,#warten,#dachwort{font-size:1.25rem}#kopiert{display:block;margin:10px 0 0}}
 @media(max-width:21.875em){.strasse span{font-size:1rem}.strasse span:nth-of-type(2),.strasse span:nth-of-type(3){display:none}.strasse span:last-child{transform:translateX(-70%)}}
+/* Rundgang */
+@media(min-width:56.3125em){#rundgang{display:block;margin-top:.5em!important}}
+#rundgang{font:inherit;font-weight:750;color:inherit;background:none;border:0;padding:0;margin:0;cursor:pointer;white-space:nowrap;text-decoration:underline;text-underline-offset:3px}#rundgang i{display:inline-grid;place-items:center;width:1.6em;height:1.6em;margin-right:.4em;border-radius:50%;background:var(--gelb);color:var(--tief);font-style:normal;line-height:1}
+.rundziel{outline:4px solid var(--gelb);outline-offset:8px}.linie .rundziel,.regel .rundziel{outline-color:var(--bus)}.anregen .rundziel{outline-color:var(--tief)}.rand.rundziel{outline-offset:-6px}
+#rundkarte{position:fixed;z-index:8;right:24px;bottom:24px;width:min(27rem,calc(100% - 48px));max-height:70vh;overflow:auto;background:#fff;color:var(--tief);border:2px solid var(--tief);border-radius:4px;padding:16px 20px 18px}#rundkarte .zahl{font-size:1rem}#rundkarte .titel{font-weight:750;font-size:1.3125rem;line-height:1.25}#rundkarte .satz{margin-top:4px;line-height:1.4}#rundkarte .wahl{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;margin-top:14px}#rundkarte .wahl .link{margin-left:auto;padding:8px 0}
+#rundkarte .knopf{background:var(--gelb)}#rundkarte .zweit{background:#fff;color:var(--tief);box-shadow:inset 0 0 0 2px var(--tief)}
+#rundkarte .knopf:hover{background:var(--tief);color:#fff}#rundkarte.links{right:auto;left:24px}
+@media(max-width:40em){#rundkarte,#rundkarte.links{left:0;right:0;bottom:0;width:auto;border-width:2px 0 0;border-radius:0;padding:12px 18px calc(14px + env(safe-area-inset-bottom))}#rundkarte .satz{font-size:1.0625rem}#rundkarte .wahl{margin-top:10px}}
+@media print{#rundkarte,#rundgang{display:none}.rundziel{outline:0}}
 /* Sehr schmal oder sehr große Schrift */
 @media(max-width:24em){p,li,h1,h2,h3,dt,dd,th,label,legend{overflow-wrap:break-word;hyphens:auto;hyphenate-limit-chars:12 5 5}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
