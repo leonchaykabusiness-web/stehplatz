@@ -8,6 +8,8 @@ const bereit = () => bereit.p ??= Promise.all([hole('halte.json'), hole('wege.js
   jeOrt = ORTE.map(() => []); H.forEach((h, i) => jeOrt[h.ort].push(i)); jeOrt.forEach(l => l.sort((p, q) => H[q].linien[0][3] - H[p].linien[0][3]));
   if (bereit.f) { bereit.f = false; $('fehler').textContent = ''; }
 }).catch(f => { bereit.p = undefined; bereit.f = true; $('fehler').textContent = 'Die Haltestellen konnten nicht geladen werden. Prüfe die Verbindung und versuch es noch einmal.'; throw f; });
+/* Wer klickt, bevor die Startansicht steht, bekommt sie zuerst. Sonst gäbe es noch keine gewählte Haltestelle */
+const gewaehlt = async () => { await bereit(); if (wahl < 0) gehe(H.findIndex(h => h.id === $('f').dataset.start), { sofort: true, nurAnsicht: true }); };
 const name = i => ORTE[H[i].ort][0], ziel = (h, l = 0) => WEGE[h.linien[l][2]]?.[1] || '';
 
 /* ---------- Die Figur: steht oder sitzt ---------- */
@@ -39,7 +41,7 @@ function warteEnde(zurueck) {
   const h = H[wahl], [nr, takt] = h.linien[linie], sz = $('szene'); figur(h.bank === 1 ? 1 : 0); sz.style.setProperty('--t', Math.min(takt, 36)); sz.classList.toggle('bald', takt < 13); $('busschild').innerHTML = `<b>${esc(nr)}</b> ${takt} Minuten`; $('mit').textContent = mitText(takt);
 }
 $('mit').onclick = async () => {
-  try { await bereit(); } catch { return; } if (wahl < 0) return; if (warteLauf || warteUhr) return warteEnde(true);
+  try { await gewaehlt(); } catch { return; } if (warteLauf || warteUhr) return warteEnde(true);
   const h = H[wahl], [nr, takt] = h.linien[linie], sz = $('szene'), bank = h.bank === 1, dauer = Math.min(12, Math.max(4, takt / 2)) * 1000; cancelAnimationFrame(lauf); sz.classList.remove('faehrt'); $('mitstand').textContent = '';
   const da = () => { warteLauf = 0; figur(0); sz.style.setProperty('--t', 0); sz.classList.add('bald'); $('busschild').innerHTML = `<b>${esc(nr)}</b> ist da`; $('mitstand').textContent = `${takt} Minuten ${bank ? 'im Sitzen' : h.bank ? 'gewartet' : 'im Stehen'}.`; $('mit').textContent = 'Zurück'; warteUhr = setTimeout(() => warteEnde(true), 9000); };
   if (ruhig) return da(); $('mit').textContent = 'Anhalten'; const t0 = performance.now();
@@ -77,13 +79,13 @@ function zeige(sofort) {
       return `<li class="z${da ? z : 3}${i === p ? ' hier' : ''}${h.aus && q === h.aus[0] && h.bank !== 1 ? ' tipp' : ''}">${da ? `<button type="button" data-zu="${q}"${i === p ? ' aria-current="true"' : ''}>${klein(z)}<i></i><span>${esc(t).replaceAll('/', '/<wbr>')}</span><small>${s}</small></button>` : `<div><i></i><span>${esc(t).replaceAll('/', '/<wbr>')}</span><small>${s}</small></div>`}${h.aus && q === h.aus[0] && h.bank !== 1 ? `<em>${fz(rund(h.aus[1]))} m zu Fuß</em>` : ''}</li>`; }).join('');
     $('schnur').classList.toggle('vorn', v > 0); $('schnur').classList.toggle('hinten', b < n); $('schnur').classList.toggle('ganz', ganz);
     $('ganz').innerHTML = `${k0 ? `Auf dem ganzen Weg ${k0 === 1 ? 'hat eine' : 'haben ' + k0} von ${alle.length} Haltestellen keine Bank${k2 ? `, bei ${k2 === 1 ? 'einer' : k2} ist es unklar` : ''}` : k2 ? `Auf dem ganzen Weg haben ${alle.length - k2} von ${alle.length} Haltestellen eine Bank, bei ${k2 === 1 ? 'einer' : k2} ist es unklar` : `Auf dem ganzen Weg haben alle ${alle.length} Haltestellen eine Bank`}. ${n > 9 ? `<button type="button" class="link" id="alle">${ganz ? 'Weniger zeigen' : 'Alle zeigen'}</button>` : ''}`;
-  }
+  } else { $('schnurtitel').textContent = `Linie ${nr}`; $('schnur').innerHTML = ''; $('schnur').className = ''; $('ganz').textContent = 'Für diese Linie fehlt hier der Linienplan.'; }
   brief(); stadtNeu?.();
 }
 /* Dieselbe Haltestelle und Linie, aber zurück. Bei mehreren zählt der nächste Steig, Endhalte zählen nicht. */
 function gegenueber() {
   const h = H[wahl], nr = h.linien[linie][0], z = ziel(h, linie); let b = null;
-  for (const i of jeOrt[h.ort]) { if (i === wahl) continue; const g = H[i], k = g.linien.findIndex((l, k) => l[0] === nr && ziel(g, k) !== z && ziel(g, k) !== name(i)), d = Math.hypot(g.x - h.x, g.y - h.y); if (k >= 0 && (!b || d < b.d)) b = { i, d, bank: g.bank, ziel: ziel(g, k) }; }
+  for (const i of jeOrt[h.ort]) { if (i === wahl) continue; const g = H[i], k = g.linien.findIndex((l, k) => l[0] === nr && ziel(g, k) !== z && ziel(g, k) !== name(i)), d = Math.hypot(g.x - h.x, g.y - h.y); if (k >= 0 && (!b || d < b.d)) b = { i, k, d, bank: g.bank, ziel: ziel(g, k) }; }
   return b;
 }
 const steigname = i => { const h = H[i], z = ziel(h), da = (q, k) => ziel(h, k) === z, l = h.linien.filter(da).map(q => q[0]), r = h.linien.filter((q, k) => !da(q, k)).map(q => q[0]); return z ? `Richtung ${z}: ${l.join(', ')}${r.length ? `, auch ${r.slice(0, 5).join(', ')}` : ''}` : [...l, ...r].join(', '); };
@@ -92,7 +94,7 @@ const auswahl = L => { const T = L.map(steigname); return T.map((t, k) => T.inde
 function gehe(i, { l, sofort, nurAnsicht } = {}) {
   wahl = i; const h = H[i]; linie = l ?? Math.max(0, h.linien.findIndex(q => h.aus && h.bank !== 1 && q[0] === h.aus[2]));
   if (!nurAnsicht || !getippt) { $('halt').value = name(i); getippt = false; } const R = jeOrt[h.ort], T = auswahl(R); $('richtung').innerHTML = R.map((j, k) => `<option value="${j}"${j === i ? ' selected' : ''}>${esc(T[k])}</option>`).join(''); $('fehler').textContent = '';
-  $('naehe').hidden = true; $('geteilt').textContent = ''; zeige(sofort); hole('osm.json').then(o => { if (wahl !== i || !o[i]) return; $('aendern').href = 'https://www.openstreetmap.org/way/' + o[i][0]; $('alter').textContent = o[i][1] ? 'Zuletzt bearbeitet: ' + new Date(o[i][1] / 100 | 0, o[i][1] % 100 - 1, 1).toLocaleDateString('de-DE', { month: 'long', year: 'numeric' }) : ''; }).catch(() => {}); if (!nurAnsicht) history.replaceState(null, '', '#halt=' + encodeURIComponent(h.id));
+  $('naehe').hidden = true; $('geteilt').textContent = ''; zeige(sofort); if (!nurAnsicht) { $('aendern').href = `https://www.openstreetmap.org/#map=19/${grad(h.x, h.y).map(g => g.toFixed(6)).join('/')}`; $('alter').textContent = ''; } hole('osm.json').then(o => { if (wahl !== i || !o[i]) return; $('aendern').href = 'https://www.openstreetmap.org/way/' + o[i][0]; $('alter').textContent = o[i][1] ? 'Zuletzt bearbeitet: ' + new Date(o[i][1] / 100 | 0, o[i][1] % 100 - 1, 1).toLocaleDateString('de-DE', { month: 'long', year: 'numeric' }) : ''; }).catch(() => {}); if (!nurAnsicht) history.replaceState(null, '', '#halt=' + encodeURIComponent(h.id));
 }
 
 /* ---------- Suche ---------- */
@@ -128,9 +130,10 @@ $('f').onsubmit = async e => { e.preventDefault(); await bereit(); const t = $('
 $('richtung').onchange = async e => { const i = +e.target.value; await bereit(); gehe(i); };
 document.addEventListener('click', async e => {
   if (e.target.id === 'alle') { ganz = !ganz; zeige(true); $('alle').focus({ preventScroll: true }); return; }
-  const z = e.target.closest('[data-zu]'), l = e.target.closest('[data-l]'); if (!z && !l) return; const zu = z && +z.dataset.zu, ausListe = z?.closest('#orte'); await bereit();
+  const z = e.target.closest('[data-zu]'), l = e.target.closest('[data-l]'); if (!z && !l) return; const zu = z && +z.dataset.zu, ausListe = z?.closest('#orte'); await gewaehlt();
   if (l) { linie = +l.dataset.l; zeige(); $('linien').querySelector(`[data-l="${linie}"]`)?.focus(); return; }
-  const inSchnur = z.closest('#schnur'), nr = H[wahl].linien[linie][0], k = H[zu].linien.findIndex(q => q[0] === nr); gehe(zu, inSchnur && k >= 0 ? { l: k } : {});
+  /* Im Linienplan, zur Gegenrichtung und zur nächsten Bank bleibt es bei derselben Linie */
+  const inSchnur = z.closest('#schnur'), aufLinie = nr => H[zu].linien.findIndex(q => q[0] === nr), k = inSchnur ? aufLinie(H[wahl].linien[linie][0]) : z.closest('#zurueck') ? gegenueber()?.k ?? -1 : z.closest('#ausweg') ? aufLinie(H[wahl].aus?.[2]) : -1; gehe(zu, k >= 0 ? { l: k } : {});
   if (inSchnur) $('schnur').querySelector('[aria-current]')?.focus({ preventScroll: true }); else { $('ergebnis').focus({ preventScroll: true }); if (ausListe) $('f').scrollIntoView({ behavior: ruhig ? 'auto' : 'smooth', block: 'center' }); }
 });
 
@@ -141,6 +144,8 @@ function meter(br, la) {
   const t = Math.sinh(Math.atanh(s) - e * Math.atanh(e * s)), x = Math.atan2(t, Math.cos(l)), y = Math.atanh(Math.sin(l) / Math.hypot(1, t)), a = [n / 2 - 2 / 3 * n * n + 5 / 16 * n ** 3, 13 / 48 * n * n - 3 / 5 * n ** 3, 61 / 240 * n ** 3];
   return [500000 + A * a.reduce((v, k, i) => v + k * Math.cos(2 * (i + 1) * x) * Math.sinh(2 * (i + 1) * y), y), A * a.reduce((v, k, i) => v + k * Math.sin(2 * (i + 1) * x) * Math.cosh(2 * (i + 1) * y), x)];
 }
+/* Zurück zu Breite und Länge, schrittweise angenähert. Damit der Link zu OpenStreetMap auch ohne Eintrag an die richtige Stelle führt */
+function grad(x, y) { let br = 52.5, la = 13.4; for (let i = 0; i < 8; i++) { const [a, b] = meter(br, la); br += (y - b) / 111250; la += (x - a) / (111320 * Math.cos(br * Math.PI / 180)); } return [br, la]; }
 $('nah').onclick = () => {
   const k = $('nah'), fertig = t => { k.removeAttribute('aria-busy'); k.textContent = 'In meiner Nähe suchen'; $('fehler').textContent = t || ''; }, name_ = 'Such deine Haltestelle über den Namen.';
   if (k.hasAttribute('aria-busy')) return; $('naehe').hidden = true; if (!navigator.geolocation) return fertig('Dieser Browser kennt deinen Standort nicht. ' + name_);
@@ -154,16 +159,16 @@ $('nah').onclick = () => {
 };
 $('teilen').onclick = async () => {
   $('geteilt').textContent = '';
-  try { await bereit(); } catch { return; } const url = location.href.split('#')[0] + '#halt=' + encodeURIComponent(H[wahl].id);
+  try { await gewaehlt(); } catch { return; } const url = location.href.split('#')[0] + '#halt=' + encodeURIComponent(H[wahl].id);
   if (navigator.share && matchMedia('(pointer: coarse)').matches) { try { await navigator.share({ title: `Bushaltestelle ${name(wahl)}`, url }); return; } catch (e) { if (e.name === 'AbortError') return; } }
   try { await navigator.clipboard.writeText(url); $('geteilt').textContent = 'Link ist kopiert.'; } catch { history.replaceState(null, '', url); $('geteilt').textContent = 'Der Link steht jetzt oben in der Adresszeile.'; }
 };
 
 /* ---------- Zettel für die Küche oder die Handtasche ---------- */
 $('zetteln').onclick = async () => {
-  try { await bereit(); } catch { return; }
+  try { await gewaehlt(); } catch { return; }
   const h = H[wahl], [nr, takt] = h.linien[linie], g = gegenueber(), z = ziel(h, linie), punkt = (a, b) => `<li><b>${a}</b> ${b}</li>`;
-  $('zettel').innerHTML = `<h2>${esc(name(wahl))}</h2><p>Bus ${esc(nr)}${z ? ` Richtung ${esc(z)}` : ''}</p><div>${klein(h.bank)}<p>${['Keine Bank', 'Mit Bank', 'Bank unklar'][h.bank]}<br>${['Kein Dach', 'Mit Dach', 'Dach unklar'][h.dach]}</p></div><ul>${punkt('Der Bus kommt', takt ? `meist alle ${takt} Minuten.` : 'nur selten. Bitte vorher in den Fahrplan schauen.')}${h.bank !== 1 && h.aus ? punkt('Nächste Bank:', `${esc(name(h.aus[0]))}, ${Math.abs(h.aus[3]) === 1 ? 'einen Halt' : wort(Math.abs(h.aus[3])) + ' Halte'} ${h.aus[3] < 0 ? 'früher' : 'später'}${h.linien.length > 1 ? ` auf der Linie ${esc(h.aus[2])}` : ''}. Zu Fuß ${fz(rund(h.aus[1]))} m.`) : ''}${g ? punkt('Zurück', `Richtung ${esc(g.ziel)}: ${['keine Bank', 'mit Bank', 'Bank unklar'][g.bank]}.`) : ''}</ul><small>Tagsüber zwischen 9 und 18 Uhr, Stand 28. Dezember 2026. Die Angaben zu Bank und Dach haben Freiwillige in OpenStreetMap eingetragen. Bitte einmal vor Ort nachsehen.${location.protocol === 'https:' ? ' ' + esc(location.host + location.pathname) : ''}</small>`;
+  $('zettel').innerHTML = `<h2>${esc(name(wahl))}</h2><p>Bus ${esc(nr)}${z ? ` Richtung ${esc(z)}` : ''}</p><div>${klein(h.bank)}<p>${['Keine Bank', 'Mit Bank', 'Bank unklar'][h.bank]}<br>${['Kein Dach', 'Mit Dach', 'Dach unklar'][h.dach]}</p></div><ul>${punkt('Der Bus kommt', takt ? `meist alle ${takt} Minuten.` : 'nur selten. Bitte vorher in den Fahrplan schauen.')}${h.bank !== 1 && h.nah ? punkt('Nächste Bank:', `${h.nah} m entfernt.`) : ''}${h.bank !== 1 && h.aus ? punkt(h.nah ? 'Haltestelle mit Bank:' : 'Nächste Bank:', `${esc(name(h.aus[0]))}, ${Math.abs(h.aus[3]) === 1 ? 'einen Halt' : wort(Math.abs(h.aus[3])) + ' Halte'} ${h.aus[3] < 0 ? 'früher' : 'später'}${h.linien.length > 1 ? ` auf der Linie ${esc(h.aus[2])}` : ''}. Zu Fuß ${fz(rund(h.aus[1]))} m.`) : ''}${g ? punkt('Zurück', `Richtung ${esc(g.ziel)}: ${['keine Bank', 'mit Bank', 'Bank unklar'][g.bank]}.`) : ''}</ul><small>Tagsüber zwischen 9 und 18 Uhr, Stand 28. Dezember 2026. Die Angaben zu Bank und Dach haben Freiwillige in OpenStreetMap eingetragen. Bitte einmal vor Ort nachsehen.${location.protocol === 'https:' ? ' ' + esc(location.host + location.pathname) : ''}</small>`;
   document.documentElement.classList.add('zettel'); print();
 };
 addEventListener('afterprint', () => document.documentElement.classList.remove('zettel'));
@@ -189,8 +194,12 @@ $('kopieren').onclick = async () => { try { await navigator.clipboard.writeText(
 
 /* ---------- Karte und Vorschläge je Bezirk ---------- */
 let stadtNeu;
-new IntersectionObserver(async (e, o) => {
-  if (!e.some(q => q.isIntersecting)) return; o.disconnect();
+/* Lädt die Karte nicht, wird es alle fünf Sekunden noch einmal versucht */
+const stadtDa = new IntersectionObserver(async e => {
+  if (!e.some(q => q.isIntersecting)) return; stadtDa.disconnect(); const T = 'Die Karte lädt nicht. Sie erscheint, sobald die Verbindung wieder da ist.';
+  try { await stadtKarte(); if ($('stadtinfo').textContent === T) $('stadtinfo').textContent = 'Wähle einen Punkt auf der Karte.'; } catch { $('stadtinfo').textContent = T; setTimeout(() => stadtDa.observe($('stadt')), 5000); }
+}, { rootMargin: '400px' });
+async function stadtKarte() {
   const [, L, G, Z] = await Promise.all([bereit(), hole('liste.json'), hole('bezirke.json'), hole('zahlen.json')]), sel = $('bezirk'); let bez = '', nah = -1;
   const rahmen = T => { let a = 1e9, b = 1e9, c = -1e9, d = -1e9; T.forEach(p => { for (let i = 0; i < p.length; i += 2) { a = Math.min(a, p[i]); c = Math.max(c, p[i]); b = Math.min(b, p[i + 1]); d = Math.max(d, p[i + 1]); } }); return [a, b, c, d]; };
   const k = new Karte($('stadt'), k => {
@@ -210,7 +219,8 @@ new IntersectionObserver(async (e, o) => {
   const finde = e => { const r = k.c.getBoundingClientRect(), X = e.clientX - r.left, Y = e.clientY - r.top; let d = 22, t = -1; H.forEach((h, i) => { if (bez && ORTE[h.ort][1] !== bez) return; const [x, y] = k.px(h.x, h.y), q = Math.hypot(x - X, y - Y); if (q < d) { d = q; t = i; } }); return t; };
   const info = i => { nah = i; k.neu(); $('stadtinfo').innerHTML = i < 0 ? 'Wähle einen Punkt auf der Karte.' : `<button type="button" class="link" data-zu="${i}">${esc(name(i))}</button>, ${esc(steigname(i))}: ${['ohne Bank', 'mit Bank', 'unklar'][H[i].bank]}`; };
   k.c.onclick = e => info(finde(e)); k.c.onpointermove = e => { if (e.pointerType === 'mouse') k.c.style.cursor = finde(e) < 0 ? '' : 'pointer'; };
-}, { rootMargin: '400px' }).observe($('stadt'));
+}
+stadtDa.observe($('stadt'));
 
 /* ---------- Die Reihen: Alle sitzen, dann stehen die ohne Bank auf ---------- */
 if (!ruhig) document.querySelectorAll('.leute').forEach(R => {
@@ -225,11 +235,30 @@ if (!ruhig) document.querySelectorAll('.leute').forEach(R => {
   }, { rootMargin: '300px 0px' }); vor.observe(R);
 });
 
+/* Der Sprung zu den Ergebnissen soll die gewählte Haltestelle nicht aus der Adresszeile löschen */
+document.querySelector('.sprung').onclick = e => { if (!location.hash.includes('halt=')) return; e.preventDefault(); const z = $('befund'); z.tabIndex = -1; z.scrollIntoView(); z.focus({ preventScroll: true }); };
+
+const RUNDGANG = [
+  { ziel: '#f', titel: 'Deine Haltestelle', text: 'Tipp hier den Namen ein und wähl die Richtung. Zum Ausprobieren steht schon eine da.' },
+  { ziel: '#ergebnis', titel: 'Sitzen oder stehen', text: 'Hier steht, ob es eine Bank und ein Dach gibt, wie lange du wartest und wo die nächste Bank ist.' },
+  { ziel: '#zetteln', titel: 'Für alle ohne Handy', text: 'Der Zettel zeigt alles in großer Schrift. Druck ihn aus und gib ihn weiter.' },
+  { ziel: '.buehne .rand', titel: 'Warte mit', text: 'Die Wartezeit läuft jetzt im Zeitraffer ab. So fühlt sie sich im Stehen oder im Sitzen an.', wenn: () => !$('mit').hidden, an: () => { if (!$('mit').hidden && !warteLauf && !warteUhr) $('mit').click(); }, ab: () => { if (warteLauf || warteUhr) warteEnde(true); } },
+  { ziel: '#schnur', titel: 'Deine Linie', text: 'Wer sitzt, hat eine Bank. Wer steht, hat keine. Tipp auf eine Haltestelle, um sie anzusehen.' },
+  { ziel: '.reihen', titel: 'Ganz Berlin', text: 'Je seltener der Bus kommt, desto öfter fehlt die Bank. Das ist das wichtigste Ergebnis.' },
+  { ziel: '#brieffeld', titel: 'Eine Bank anregen', text: 'Der Text an BVG und Bezirk ist schon geschrieben. Schau vorher selbst nach, ob die Bank wirklich fehlt.' },
+];
+/* ---------- Rundgang ---------- */
+const rundgang = () => import('./rundgang.js').then(m => m.default(RUNDGANG, $('rundgang'))).catch(() => { $('fehler').textContent = 'Der Rundgang konnte nicht geladen werden. Prüfe die Verbindung und versuch es noch einmal.'; });
+$('rundgang').onclick = rundgang;
+/* Ein Link mit ?rundgang startet ihn gleich. Danach verschwindet der Zusatz, damit er nicht in kopierten Links landet */
+const rundgangLink = () => { if (new URLSearchParams(location.search).has('rundgang')) { history.replaceState(null, '', location.pathname + location.hash); rundgang(); } };
+
 /* ---------- Start ---------- */
 const ausAdresse = async () => { const id = new URLSearchParams(location.hash.slice(1)).get('halt'); if (!id) return false; await bereit(); const i = H.findIndex(h => h.id === id); if (i < 0) return false; gehe(i, { sofort: true }); return true; };
 addEventListener('hashchange', ausAdresse);
 (async () => {
   figur($('szene').dataset.bank === '1' ? 1 : 0);
   const warte = t => new Promise(r => setTimeout(r, t)); if (!location.hash.includes('halt=')) { await Promise.race([Promise.all(['450', '750'].map(g => document.fonts?.load(g + ' 1em Halt'))), warte(1500)]); await Promise.race([new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))), warte(300)]); await warte(80); }
-  try { if (!await ausAdresse()) { await bereit(); if (wahl < 0) { const i = H.findIndex(h => h.id === $('f').dataset.start); gehe(i, { sofort: true, nurAnsicht: true }); } } } catch { /* Meldung steht schon da */ }
+  try { if (!await ausAdresse()) { await gewaehlt(); } } catch { /* Meldung steht schon da */ }
+  rundgangLink();
 })();

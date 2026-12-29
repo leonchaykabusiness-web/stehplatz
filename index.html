@@ -12,6 +12,7 @@
 <link rel="preload" href="schrift/halt-450.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="schrift/halt-750.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="stil.css">
+<noscript><style>#rundgang{display:none}</style></noscript>
 </head>
 <body>
 <a class="sprung" href="#befund">Zu den Ergebnissen für ganz Berlin</a>
@@ -25,7 +26,7 @@
 <div class="halte">
 <div class="kopf"><div class="rand">
   <div class="frage">
-    <div><h1>Kannst du hier sitzen, bis der Bus kommt?</h1><p class="einstieg">An 30 von 100 Berliner Bushaltestellen steht keine Bank. Schau nach, wie es an deiner ist.</p></div>
+    <div><h1>Kannst du hier sitzen, bis der Bus kommt?</h1><p class="einstieg">An 30 von 100 Berliner Bushaltestellen steht keine Bank. Schau nach, wie es an deiner ist. <button type="button" id="rundgang"><i aria-hidden="true">?</i>Rundgang</button></p></div>
     <form id="f" autocomplete="off" data-start="900045152::1">
       <div class="feld"><label for="halt">Deine Bushaltestelle</label><input type="text" id="halt" role="combobox" aria-expanded="false" aria-controls="vor" aria-autocomplete="list" spellcheck="false" value="Deidesheimer Str."><ul id="vor" role="listbox" aria-label="Vorschläge"></ul>
         <button type="button" id="nah">In meiner Nähe suchen</button><ul id="naehe" aria-label="Haltestellen in deiner Nähe" hidden></ul></div>
@@ -120,7 +121,7 @@ Mit freundlichen Grüßen</textarea><button class="knopf" id="kopieren" type="bu
 </div></section>
 </main>
 <div id="zettel" aria-hidden="true"></div>
-<footer class="fuss"><div class="rand"><p><b>Stehplatz</b>. Beitrag zum Open-Data-Ideenwettbewerb Berlin 2026/27 von Leon Chayka.</p><p>Bei Recherche, Programmierung und Text hat die KI Claude von Anthropic geholfen. Die Seite selbst nutzt keine KI, setzt keine Cookies und lädt nichts von fremden Servern. Dein Standort bleibt auf deinem Gerät. GitHub stellt die Seite bereit und <a href="https://docs.github.com/de/pages/getting-started-with-github-pages/what-is-github-pages">speichert dabei die IP-Adresse</a>.</p><p><a href="https://github.com/leonchaykabusiness-web/stehplatz">Quellcode</a> · <a href="https://leonchayka.de/impressum/">Impressum</a></p></div></footer>
+<footer class="fuss"><div class="rand"><p><b>Stehplatz</b>. Beitrag zum Open-Data-Ideenwettbewerb Berlin 2026/27 von Leon Chayka.</p><p>Bei Recherche, Programmierung und Text hat die KI Claude von Anthropic geholfen. Die Seite selbst nutzt keine KI, setzt keine Cookies und lädt nichts von fremden Servern. Dein Standort bleibt auf deinem Gerät. GitHub stellt die Seite bereit und <a href="https://docs.github.com/de/pages/getting-started-with-github-pages/what-is-github-pages">speichert dabei die IP-Adresse</a>.</p><p><b>Stimmt etwas nicht, oder fehlt dir etwas?</b> Schreib mir, die Adresse steht im Impressum. Eine falsche Angabe zur Bank kannst du oben bei der Haltestelle selbst in OpenStreetMap ändern. Hier erscheint sie erst nach der nächsten Berechnung.</p><p><a href="https://github.com/leonchaykabusiness-web/stehplatz">Quellcode</a> · <a href="https://leonchayka.de/impressum/">Impressum</a></p></div></footer>
 <script src="karte.js" defer></script>
 <script src="seite.js" defer></script>
 </body>
