@@ -2,7 +2,7 @@
 const $ = i => document.getElementById(i), fz = n => n.toLocaleString('de-DE'), esc = t => String(t).replace(/[&<>"]/g, z => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[z]);
 const wort = n => ['null', 'ein', 'zwei', 'drei', 'vier'][n] || n, schlicht = t => t.toLowerCase().replace(/straße|strasse/g, 'str').replace(/ß/g, 'ss').replace(/ä/g, 'ae').replace(/ö/g, 'oe').replace(/ü/g, 'ue').replace(/[^a-z0-9]+/g, ' ').replace(/([a-z])\1+/g, '$1').trim(); /* doppelte Buchstaben zählen einfach: Kottbuser findet Kottbusser */
 const rund = n => n >= 100 ? Math.round(n / 10) * 10 : n;
-let H, ORTE, WEGE, jeOrt, wahl = -1, linie = 0, ganz = false;
+let H, ORTE, WEGE, jeOrt, wahl = -1, linie = 0, ganz = false, getippt = false;
 const bereit = () => bereit.p ??= Promise.all([hole('halte.json'), hole('wege.json')]).then(([a, w]) => {
   H = a.h.map(([ort, x, y, bank, dach, linien, aus, alt, nah, id]) => ({ ort, x, y, bank, dach, linien, aus, alt, nah, id })); ORTE = a.orte; WEGE = w;
   jeOrt = ORTE.map(() => []); H.forEach((h, i) => jeOrt[h.ort].push(i)); jeOrt.forEach(l => l.sort((p, q) => H[q].linien[0][3] - H[p].linien[0][3]));
@@ -58,7 +58,7 @@ const steigname = i => { const h = H[i], z = ziel(h), da = (q, k) => ziel(h, k) 
 const auswahl = L => { const T = L.map(steigname); return T.map((t, k) => T.indexOf(t) === T.lastIndexOf(t) ? t : `${t} (${['ohne Bank', 'mit Bank', 'Bank unklar'][H[L[k]].bank]})`); };
 function gehe(i, { l, sofort, nurAnsicht } = {}) {
   wahl = i; const h = H[i]; linie = l ?? Math.max(0, h.linien.findIndex(q => h.aus && h.bank !== 1 && q[0] === h.aus[2]));
-  $('halt').value = name(i); const R = jeOrt[h.ort], T = auswahl(R); $('richtung').innerHTML = R.map((j, k) => `<option value="${j}"${j === i ? ' selected' : ''}>${esc(T[k])}</option>`).join(''); $('fehler').textContent = '';
+  if (!nurAnsicht || !getippt) { $('halt').value = name(i); getippt = false; } const R = jeOrt[h.ort], T = auswahl(R); $('richtung').innerHTML = R.map((j, k) => `<option value="${j}"${j === i ? ' selected' : ''}>${esc(T[k])}</option>`).join(''); $('fehler').textContent = '';
   $('naehe').hidden = true; $('geteilt').textContent = ''; zeige(sofort); hole('osm.json').then(o => { if (wahl !== i || !o[i]) return; $('aendern').href = 'https://www.openstreetmap.org/way/' + o[i][0]; $('alter').textContent = o[i][1] ? 'Zuletzt bearbeitet: ' + new Date(o[i][1] / 100 | 0, o[i][1] % 100 - 1, 1).toLocaleDateString('de-DE', { month: 'long', year: 'numeric' }) : ''; }).catch(() => {}); if (!nurAnsicht) history.replaceState(null, '', '#halt=' + encodeURIComponent(h.id));
 }
 
@@ -73,10 +73,17 @@ function suche(t) {
 }
 function liste(L) { treffer = L; an = -1; $('vor').innerHTML = L.map((o, i) => `<li role="option" id="v${i}" aria-selected="false">${esc(ORTE[o][0])}${/\)$/.test(ORTE[o][0]) ? '' : `<small>${esc(ORTE[o][1])}</small>`}</li>`).join(''); $('halt').setAttribute('aria-expanded', !!L.length); $('halt').removeAttribute('aria-activedescendant'); }
 function nimm(o) { liste([]); gehe(jeOrt[o][0]); }
-$('halt').oninput = async e => { const t = e.target.value; if (!bereit.f) $('fehler').textContent = ''; await bereit(); if (t === $('halt').value) liste(suche(t)); };
+/* Bei langsamem Netz ist man schneller als die Daten: Die Eingabe bleibt stehen, und nach dem Laden erscheinen die Vorschläge dazu */
+$('halt').oninput = async e => {
+  const t = e.target.value; getippt = true; if (!bereit.f) $('fehler').textContent = '';
+  const noch = H ? 0 : setTimeout(() => { if (!H && !bereit.f) $('fehler').textContent = 'Einen Moment, die Haltestellen werden noch geladen.'; }, 500);
+  try { await bereit(); } catch { return; } finally { clearTimeout(noch); }
+  if (noch) $('fehler').textContent = ''; if (t === $('halt').value) document.activeElement === $('halt') ? liste(suche(t)) : klaeren();
+};
 $('halt').onfocus = e => { e.target.select(); bereit(); };
 /* Wer den Namen tippt und weitergeht, soll nicht die alte Antwort unter dem neuen Namen lesen: eindeutige Treffer übernehmen, sonst zurück */
-$('halt').onblur = () => setTimeout(() => { liste([]); const t = $('halt').value; if (!H || wahl < 0 || document.activeElement === $('halt') || t === name(wahl)) return; const q = schlicht(t), L = suche(t); if (L.length && (L.length === 1 || rang(' ' + schlicht(ORTE[L[0]][0]), q) === 0)) nimm(L[0]); else $('halt').value = name(wahl); }, 160);
+const klaeren = () => { liste([]); const t = $('halt').value; if (!H || wahl < 0 || document.activeElement === $('halt') || t === name(wahl)) return; const q = schlicht(t), L = suche(t); if (L.length && (L.length === 1 || rang(' ' + schlicht(ORTE[L[0]][0]), q) === 0)) nimm(L[0]); else { $('halt').value = name(wahl); getippt = false; } };
+$('halt').onblur = () => setTimeout(klaeren, 160);
 $('halt').onkeydown = e => {
   if (e.key === 'Escape') liste([]);
   if ((e.key === 'ArrowDown' || e.key === 'ArrowUp') && treffer.length) { e.preventDefault(); an = e.key === 'ArrowDown' ? (an + 1) % treffer.length : an <= 0 ? treffer.length - 1 : an - 1; [...$('vor').children].forEach((l, i) => l.setAttribute('aria-selected', i === an)); $('halt').setAttribute('aria-activedescendant', 'v' + an); }
