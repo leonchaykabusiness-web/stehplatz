@@ -1,3 +1,4 @@
+# Für Python 3.9 bis 3.12
 numpy==2.0.2
 pandas==2.3.3
 scipy==1.13.1

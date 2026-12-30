@@ -135,7 +135,9 @@ f = [dict(type='Feature', geometry=dict(type='Point', coordinates=[a, b]), prope
 (SITE / 'tabellen' / 'haltestellen.geojson').write_text(json.dumps(dict(type='FeatureCollection', features=f), ensure_ascii=False))
 shutil.copy(BASIS / 'fotopruefung.csv', SITE / 'tabellen' / 'fotopruefung.csv')
 s[['stop_id', 'name', 'zustand']].to_pickle(AUS / 'ausgabe.pkl')
-weit = s.groupby('ort').apply(lambda d: np.hypot(d.x.max() - d.x.min(), d.y.max() - d.y.min()))
+je_ort = s.groupby('ort')[['x', 'y']]
+spanne = je_ort.max() - je_ort.min()
+weit = np.hypot(spanne.x, spanne.y)
 sag('Gleicher Name, aber weit auseinander:', weit[weit > 700].round().to_dict())
 sag(json.dumps({k: v for k, v in zahlen.items() if k not in ('stand', 'bezirke', 'takt_je_bezirk')}, ensure_ascii=False))
 sag('Dateien', {p.name: p.stat().st_size // 1000 for p in sorted((SITE / 'daten').glob('*.json'))})

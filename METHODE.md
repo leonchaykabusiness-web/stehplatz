@@ -46,6 +46,7 @@ Stand der Daten: 28. Dezember 2026. Fahrplantag: Dienstag, 12. Januar 2027.
 | Sind die Angaben veraltet? | Selten. Von 4.855 ausgewerteten Steigen wurden 4.617 (95 %) seit Anfang 2024 noch einmal bearbeitet. Von diesen haben 30 von 100 keine Bank, genau wie insgesamt. Das Datum sagt nicht, ob dabei die Bank geprüft wurde |
 | Sind sich die zwei Einträge je Steig einig? | Bei der Bank in 93 % der Fälle, beim Dach in 94 % |
 | Stimmen die Zahlen im Text? | `5_pruefung.py` rechnet sie aus den fertigen Dateien nach |
+| Kommt beim Nachrechnen dasselbe heraus? | Ja. Am 30. Dezember 2026 in leeren Ordnern mit Python 3.9 und 3.12 und dem Datenpaket vom Release gerechnet: Alle Dateien in `site/daten` und `site/tabellen` sind Byte für Byte gleich |
 
 ### Die Fotoprüfung
 
