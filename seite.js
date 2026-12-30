@@ -268,7 +268,7 @@ const ausAdresse = async () => { const q = new URLSearchParams(location.hash.sli
 addEventListener('hashchange', ausAdresse);
 (async () => {
   figur($('szene').dataset.bank === '1' ? 1 : 0);
-  const warte = t => new Promise(r => setTimeout(r, t)); if (!location.hash.includes('halt=')) { await Promise.race([Promise.all(['450', '750'].map(g => document.fonts?.load(g + ' 1em Halt'))), warte(1500)]); await Promise.race([new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))), warte(300)]); await warte(80); }
+  const warte = t => new Promise(r => setTimeout(r, t)); if (!location.hash.includes('halt=')) { await Promise.race([Promise.allSettled(['450', '750'].map(g => document.fonts?.load(g + ' 1em Halt'))), warte(1500)]); await Promise.race([new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))), warte(300)]); await warte(80); }
   try { if (!await ausAdresse()) { await gewaehlt(); } } catch { /* Meldung steht schon da */ }
   rundgangLink();
 })();
