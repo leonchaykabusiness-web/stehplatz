@@ -1,35 +1,40 @@
 @font-face{font-family:Halt;src:url(schrift/halt-450.woff2) format("woff2");font-weight:450;font-display:swap}
 @font-face{font-family:Halt;src:url(schrift/halt-750.woff2) format("woff2");font-weight:750;font-display:swap}
+/* Bis die Schrift geladen ist, steht der Text in Arial oder Roboto, auf dieselbe Breite und Höhe gebracht. So brechen die Zeilen gleich um, und nichts springt */
+@font-face{font-family:"Halt Arial";src:local("Arial"),local("ArialMT");font-weight:450;size-adjust:100.5%;ascent-override:97.9%;descent-override:31.4%;line-gap-override:0%}
+@font-face{font-family:"Halt Roboto";src:local("Roboto"),local("Roboto-Regular");font-weight:450;size-adjust:101.8%;ascent-override:96.7%;descent-override:31%;line-gap-override:0%}
+@font-face{font-family:"Halt Arial";src:local("Arial Bold"),local("Arial-BoldMT");font-weight:750;size-adjust:97.1%;ascent-override:101.4%;descent-override:32.6%;line-gap-override:0%}
+@font-face{font-family:"Halt Roboto";src:local("Roboto Bold"),local("Roboto-Bold");font-weight:750;size-adjust:101%;ascent-override:97.5%;descent-override:31.3%;line-gap-override:0%}
 :root{--bus:#8c1c74;--tief:#2b0a24;--gelb:#ffd400;--hell:#f8f1f6;--leise:#5d4757;--sitz:#0c6b4e}
 *{box-sizing:border-box}html{-webkit-text-size-adjust:100%;scroll-padding-top:20px}
-body{margin:0;background:#fff;color:var(--tief);font:450 1.25rem/1.5 Halt,Verdana,sans-serif}
+body{margin:0;background:#fff;color:var(--tief);font:450 1.25rem/1.5 Halt,"Halt Arial","Halt Roboto",sans-serif}
 h1,h2,h3,p,ul,ol{margin:0}h1,h2,h3{font-weight:750;line-height:1.08;text-wrap:balance}p,li{text-wrap:pretty}b{font-weight:750}
-h1{font-size:clamp(2.1875rem,4.7vw,4.25rem);letter-spacing:-.022em;max-width:15ch}h2{font-size:clamp(1.8125rem,3.4vw,3rem);letter-spacing:-.018em;max-width:22ch}h3{font-size:1.4375rem;line-height:1.25}
+h1{font-size:clamp(2.1875rem,4.7vw,4.25rem);letter-spacing:-.022em;max-width:9.93em}h2{font-size:clamp(1.8125rem,3.4vw,3rem);letter-spacing:-.018em;max-width:14.564em}h3{font-size:1.4375rem;line-height:1.25}
 a{color:inherit;text-underline-offset:3px;text-decoration-thickness:1.5px}:focus-visible{outline:3px solid #0b57d0;outline-offset:3px;box-shadow:0 0 0 3px #fff}[hidden]{display:none!important}
 .sprung{position:absolute;left:-999px}.sprung:focus{left:12px;top:12px;z-index:9;background:#fff;padding:10px 14px}.weg{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 .rand{max-width:1400px;margin-inline:auto;padding-inline:32px}section{padding-block:76px}
-.knopf{font:750 1.1875rem/1.2 Halt,sans-serif;color:var(--tief);background:var(--gelb);border:0;border-radius:4px;min-height:3.25rem;padding:10px 24px;cursor:pointer}.knopf:hover{background:var(--tief);color:#fff}
+.knopf{font:750 1.1875rem/1.2 Halt,"Halt Arial","Halt Roboto",sans-serif;color:var(--tief);background:var(--gelb);border:0;border-radius:4px;min-height:3.25rem;padding:10px 24px;cursor:pointer}.knopf:hover{background:var(--tief);color:#fff}
 .link{font:inherit;font-weight:750;color:inherit;background:none;border:0;padding:0;text-decoration:underline;text-underline-offset:3px;cursor:pointer;text-align:left}
 
 /* Haltestelle. Am großen Bildschirm steht das Bild vor der Antwort, am Handy die Antwort zuerst */
 .halte{display:flex;flex-direction:column}.halte>*{order:1}.halte>.breit{order:3}.halte>.buehne{order:2;padding-top:0}.buehne .rand{position:relative}
 .mit{position:absolute;right:32px;top:14px;display:flex;flex-direction:row-reverse;align-items:center;gap:20px}.mit #mitstand{font-size:1.375rem;font-weight:750}
 .kopf{background:var(--bus);color:#fff;padding-top:34px}
-.frage{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:26px 64px;align-items:end}.einstieg{margin-top:16px;font-size:1.375rem;max-width:34ch}
+.frage{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:26px 64px;align-items:end}.einstieg{margin-top:16px;font-size:1.375rem;max-width:22.1em}
 form{display:grid;gap:14px}.feld{position:relative}label{display:block;font-weight:750;font-size:1.125rem;margin-bottom:4px}
-input[type=text],select{width:100%;height:3.5rem;font:450 1.3125rem/1.2 Halt,sans-serif;padding:0 14px;border:0;border-radius:4px;background:#fff;color:var(--tief)}
+input[type=text],select{width:100%;height:3.5rem;font:450 1.3125rem/1.2 Halt,"Halt Arial","Halt Roboto",sans-serif;padding:0 14px;border:0;border-radius:4px;background:#fff;color:var(--tief)}
 select{appearance:none;padding-right:44px;text-overflow:ellipsis;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='10'%3E%3Cpath d='M1 1l7 7 7-7' fill='none' stroke='%232b0a24' stroke-width='2.5'/%3E%3C/svg%3E") no-repeat right 16px center}
 .kopf :focus-visible{outline-color:var(--tief)}
 #vor{position:absolute;z-index:5;inset:auto 0;margin-top:3px;list-style:none;padding:0;background:#fff;color:var(--tief);border-radius:4px;box-shadow:0 10px 30px rgba(20,0,15,.4);line-height:1.25}#vor:empty{display:none}
 #vor li{padding:12px 14px;cursor:pointer}#vor li small{font-size:1.0625rem;color:var(--leise);margin-left:9px}#vor li[aria-selected=true],#vor li:hover{background:var(--gelb)}
-#nah{font:750 1.125rem/1.2 Halt,sans-serif;color:#fff;background:none;border:0;padding:9px 0 3px;min-height:2.25rem;cursor:pointer;text-decoration:underline;text-underline-offset:4px}#nah[aria-busy]{text-decoration:none;cursor:default}
+#nah{font:750 1.125rem/1.2 Halt,"Halt Arial","Halt Roboto",sans-serif;color:#fff;background:none;border:0;padding:9px 0 3px;min-height:2.25rem;cursor:pointer;text-decoration:underline;text-underline-offset:4px}#nah[aria-busy]{text-decoration:none;cursor:default}
 #naehe{list-style:none;padding:0;margin-top:6px;background:#fff;color:var(--tief);border-radius:4px;overflow:hidden}#naehe button{display:grid;grid-template-columns:1fr auto;gap:0 14px;width:100%;text-align:left;font:inherit;font-size:1.125rem;line-height:1.3;color:inherit;background:none;border:0;padding:10px 14px;cursor:pointer}.frage:has(#naehe:not([hidden])){align-items:start}#naehe li+li{border-top:1.5px solid #dcc6d6}#naehe button:hover{background:var(--gelb)}#naehe small{grid-column:1/-1;font-size:1.0625rem;color:var(--leise)}#naehe :focus-visible{outline-offset:-3px;box-shadow:none}
 #fehler:not(:empty){background:#fff;color:var(--tief);font-weight:750;padding:9px 14px;border-radius:4px}
 .szene{--s:4rem;--a:clamp(150px,22vw,320px);--b:clamp(84px,13vw,176px);--r:calc(var(--b) + 12px);position:relative;height:clamp(232px,25vw,318px);margin-top:14px;overflow:hidden}
 .szene>svg{position:absolute;bottom:var(--s)}.mensch{height:clamp(128px,14.4vw,184px);left:calc(var(--a) - clamp(84px,11vw,150px));overflow:visible}
 .linienzug{fill:none;stroke:#fff;stroke-width:17;stroke-linecap:round;stroke-linejoin:round}#arm{stroke-width:10;stroke:#fff}#kopf{fill:#fff}#tasche path{fill:var(--gelb)}#tasche path+path{fill:none;stroke:var(--gelb);stroke-width:3}
 .schild{height:clamp(170px,18.6vw,238px);left:clamp(4px,2vw,26px)}
-.bank,.dach{opacity:0;transition:opacity .35s}.offen{display:none;font:750 3.875rem/1 Halt,sans-serif;fill:var(--gelb)}[data-bank="1"] .bank,[data-dach="1"] .dach{opacity:1}[data-bank="2"] .offen{display:block}
+.bank,.dach{opacity:0;transition:opacity .35s}.offen{display:none;font:750 3.875rem/1 Halt,"Halt Arial","Halt Roboto",sans-serif;fill:var(--gelb)}[data-bank="1"] .bank,[data-dach="1"] .dach{opacity:1}[data-bank="2"] .offen{display:block}
 .strasse{position:absolute;inset:auto 0 0;height:var(--s);border-top:4px solid #fff}
 .strasse i{position:absolute;top:0;left:calc(var(--a) + (100% - var(--a) - var(--r))*var(--m)/36);width:2px;height:12px;background:#fff}.strasse i.g{height:20px;width:4px;margin-left:-1px}
 .strasse span{position:absolute;top:24px;left:calc(var(--a) + (100% - var(--a) - var(--r))*var(--m)/36);transform:translateX(-50%);font-size:1.125rem;white-space:nowrap}.strasse span:last-child{transform:translateX(-22px)}
@@ -41,7 +46,7 @@ select{appearance:none;padding-right:44px;text-overflow:ellipsis;background:#fff
 
 /* Linie */
 .linie{padding-block:34px 60px}.linienkopf{display:flex;flex-wrap:wrap;gap:12px 28px;align-items:center;margin-bottom:26px}#linien{display:flex;flex-wrap:wrap;gap:6px}
-#linien button{font:750 1.125rem/1 Halt,sans-serif;min-width:48px;min-height:2.75rem;padding:0 12px;border:2px solid var(--bus);border-radius:4px;background:#fff;color:var(--bus);cursor:pointer}#linien [aria-pressed=true]{background:var(--bus);color:#fff}
+#linien button{font:750 1.125rem/1 Halt,"Halt Arial","Halt Roboto",sans-serif;min-width:48px;min-height:2.75rem;padding:0 12px;border:2px solid var(--bus);border-radius:4px;background:#fff;color:var(--bus);cursor:pointer}#linien [aria-pressed=true]{background:var(--bus);color:#fff}
 #schnur{list-style:none;padding:0;display:flex}#schnur li{flex:1 1 0;min-width:0;position:relative;text-align:center;line-height:1.22}
 #schnur button,#schnur div{font:inherit;line-height:inherit;color:inherit;background:none;border:0;padding:0 5px;width:100%;display:grid;grid-template-columns:minmax(0,1fr);justify-items:center;cursor:pointer}#schnur div{cursor:default;padding-top:92px}
 #schnur svg{height:84px;margin-bottom:8px;fill:none;color:var(--bus);stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;overflow:visible}#schnur .z1 svg{color:var(--sitz)}#schnur .z2 svg{color:#75676f}
@@ -57,7 +62,7 @@ select{appearance:none;padding-right:44px;text-overflow:ellipsis;background:#fff
 .regel{background:var(--hell)}.reihen{list-style:none;padding:0;margin:38px 0 46px;display:grid;gap:30px}
 .reihen li{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:6px 40px;align-items:end}.reihen p{line-height:1.3}.reihen p b{display:block;font-size:1.4375rem}.reihen small{font-size:1.0625rem;color:var(--leise);display:block}
 .leute{display:grid;grid-template-columns:repeat(20,minmax(0,1fr));fill:none;stroke-linecap:round;stroke-linejoin:round;border-bottom:4px solid var(--tief);padding-inline:4px}.leute svg{width:100%;display:block;color:var(--sitz);stroke:currentColor}.leute .s{color:var(--bus)}.leute svg{transition:color .25s}
-.zwei{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:26px 72px}.text p+p{margin-top:14px}.text{max-width:62ch}
+.zwei{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:26px 72px}.text p+p{margin-top:14px}.text{max-width:40.3em}
 .fussnote{font-size:1.125rem;color:var(--leise)}
 
 /* Orte */
@@ -67,8 +72,8 @@ select{appearance:none;padding-right:44px;text-overflow:ellipsis;background:#fff
 #stadt{display:block;width:100%;height:clamp(330px,45vw,610px)}.zeichen{list-style:none;padding:0;display:flex;flex-wrap:wrap;gap:4px 24px;font-size:1.125rem}.zeichen i{display:inline-block;width:13px;height:13px;border-radius:50%;margin-right:8px}#stadtinfo{min-height:3.75rem;margin-top:6px}
 
 /* Text an die Verwaltung */
-.anregen{background:var(--gelb)}.anregen .knopf{background:var(--tief);color:#fff}.anregen .knopf:hover{background:var(--bus)}textarea{display:block;width:100%;height:26.875rem;font:450 1.1875rem/1.5 Halt,sans-serif;color:var(--tief);background:#fff;border:0;border-radius:4px;padding:20px 22px;resize:vertical}#brieffeld{margin-top:14px}#brieffeld>.knopf{margin-top:14px}#kopiert{display:inline-block;margin-left:16px;font-weight:750}#anwen{margin:16px 0 0}
-.belege{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr) minmax(0,1fr);gap:26px 32px;margin:34px 0 54px}figure{margin:0}figure img{display:block;width:100%;height:auto;border-radius:4px}figcaption{font-size:1.125rem;line-height:1.35;margin-top:9px}figcaption b{margin-right:4px}.methode h3{margin-bottom:8px}.methode .zwei{margin-top:30px}.methode ul{padding-left:1.1em}.methode li+li{margin-top:6px}.fuss{background:var(--tief);color:#fff;padding-block:34px 40px;font-size:1.125rem}.fuss p{max-width:80ch}.fuss p+p{margin-top:10px}
+.anregen{background:var(--gelb)}.anregen .knopf{background:var(--tief);color:#fff}.anregen .knopf:hover{background:var(--bus)}textarea{display:block;width:100%;height:26.875rem;font:450 1.1875rem/1.5 Halt,"Halt Arial","Halt Roboto",sans-serif;color:var(--tief);background:#fff;border:0;border-radius:4px;padding:20px 22px;resize:vertical}#brieffeld{margin-top:14px}#brieffeld>.knopf{margin-top:14px}#kopiert{display:inline-block;margin-left:16px;font-weight:750}#anwen{margin:16px 0 0}
+.belege{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr) minmax(0,1fr);gap:26px 32px;margin:34px 0 54px}figure{margin:0}figure img{display:block;width:100%;height:auto;border-radius:4px}figcaption{font-size:1.125rem;line-height:1.35;margin-top:9px}figcaption b{margin-right:4px}.methode h3{margin-bottom:8px}.methode .zwei{margin-top:30px}.methode ul{padding-left:1.1em}.methode li+li{margin-top:6px}.fuss{background:var(--tief);color:#fff;padding-block:34px 40px;font-size:1.125rem}.fuss p{max-width:52em}.fuss p+p{margin-top:10px}
 
 @media(max-width:56.25em){.frage,.ergebnis,.zwei,.ort,.belege{grid-template-columns:minmax(0,1fr)}.kopf{padding-top:24px}section{padding-block:54px}
  .halte>.breit{order:2}.halte>.buehne{order:3;padding:16px 0 22px}.mit{position:static;margin-top:18px;justify-content:flex-end}.mit #mitstand{position:absolute;top:18px;right:32px;font-size:1.25rem}
