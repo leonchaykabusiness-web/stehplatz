@@ -261,6 +261,13 @@ pruefe('unklar plus ohne Angabe', unklar == Z['unsicher'] + Z['ohne_angabe'])
 L = json.loads((BASIS / 'site' / 'daten' / 'liste.json').read_text())
 R = [B.iloc[i] for l in L.values() for i, _ in l]
 pruefe('Vorschläge: ohne Bank, ohne Dach, Takt ab 20', len(R) == 60 and all(r.bank == 'nein' and r.dach == 'nein' and r.takt_minuten >= 20 for r in R), len(R))
+# Der Bezirk der ersten Haltestelle steht fest in der Seite, damit beim Nachladen nichts verrutscht
+roh = (BASIS / 'site' / 'index.html').read_text()
+start, fest = re.search(r'<option selected>([^<]+)', roh)[1], re.search(r'<ol id="orte">(.*?)</ol>', roh, re.S)[1]
+V, zahl = [B.iloc[i] for i, _ in L[start]], lambda q: [int(n.replace('.', '')) for n in re.findall(q, fest)]
+pruefe('fest eingetragene Vorschläge gleichen den Daten', re.findall(r'data-zu="\d+">([^<]+)<', fest) == [html.escape(v['name'], quote=False) for v in V] and zahl(r'data-zu="(\d+)"') == [i for i, _ in L[start]]
+       and zahl(r'Rund ([\d.]+) Menschen') == [int(v.menschen_ab65_300m / 10 + .5) * 10 for v in V] and zahl(r'alle (\d+) Minuten') == [int(v.takt_minuten) for v in V] and zahl(r'Wartefläche (\d+)') == [f for _, f in L[start] if f], start)
+pruefe('fest eingetragene Zahlen des Bezirks', 'Im Bezirk haben {1} von {0} ausgewerteten Haltestellen keine Bank, also {2} von 100.'.format(*Z['bezirke'][start]) in seite)
 an = Q.menschen_ab65_300m
 ges = s.set_index('stop_id').ew2025.reindex(Q.halt_id).values
 m = ges >= 200

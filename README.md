@@ -1,5 +1,7 @@
 # Stehplatz
 
+![Eine Person mit Tasche steht an einer Haltestelle, der Bus kommt in 20 Minuten](site/bild/vorschau.jpg)
+
 Kannst du hier sitzen, bis der Bus kommt? Die Seite zeigt für jede Berliner Bushaltestelle, ob dort eine Bank steht, wie lange man tagsüber wartet und wo auf derselben Linie die nächste Bank ist. Dazu kommen Dach und Gegenrichtung und ein Zettel in großer Schrift zum Ausdrucken.
 
 Beitrag zum Open-Data-Ideenwettbewerb Berlin 2026/27 von Leon Chayka.
@@ -48,6 +50,10 @@ Alle liegen in `site/tabellen/`. Die ersten beiden haben denselben Inhalt: 5.358
 | `haltestellen.csv` | Tabelle |
 | `haltestellen.geojson` | Karte, Koordinaten in Länge und Breite (WGS 84) |
 | `fotopruefung.csv` | 99 Haltestellen, auf offenen Straßenfotos zweimal nachgesehen, mit Link zum Bild und dessen Lizenz. Quelle der Seite ist `fotopruefung.csv` im Hauptordner |
+
+## Auf eine andere Stadt übertragen
+
+Nötig sind ein Fahrplan im GTFS-Format, ein Fußwegenetz, Einwohner nach Alter je Block, die Stadtgrenze und Haltestellen, bei denen in OpenStreetMap die Angabe zur Bank steht (`bench`). In Berlin fehlt sie nur bei 3 von 100, das lohnt sich vorher nachzusehen. Alle Quellen stehen in `1_laden.py`, Fahrplantag und Tageszeit in `gemeinsam.py`. Auf Berlin zugeschnitten sind außerdem die Namen der Verkehrsbetriebe in `2_halte.py`, das Koordinatensystem (EPSG:25833) und die Straßenvermessung von 2014. Sie liefert nur die Größe der Wartefläche und eine Gegenprobe. Ausprobiert ist das bisher nur für Berlin.
 
 ## Lizenzen
 
