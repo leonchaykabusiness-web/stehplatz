@@ -10,6 +10,8 @@ const bereit = () => bereit.p ??= Promise.all([hole('halte.json'), hole('wege.js
 }).catch(f => { bereit.p = undefined; bereit.f = true; $('fehler').textContent = 'Die Haltestellen konnten nicht geladen werden. Prüfe die Verbindung und versuch es noch einmal.'; throw f; });
 /* Wer klickt, bevor die Startansicht steht, bekommt sie zuerst. Sonst gäbe es noch keine gewählte Haltestelle */
 const gewaehlt = async () => { await bereit(); if (wahl < 0) gehe(H.findIndex(h => h.id === $('f').dataset.start), { sofort: true, nurAnsicht: true }); };
+/* Erfüllt, sobald die Startansicht steht. Die Karte der Bezirke wartet darauf, auch wenn jemand sofort nach unten springt */
+let startFertig; const begonnen = new Promise(r => { startFertig = r; });
 const name = i => ORTE[H[i].ort][0], ziel = (h, l = 0) => WEGE[h.linien[l][2]]?.[1] || '';
 
 /* ---------- Die Figur: steht oder sitzt ---------- */
@@ -203,14 +205,14 @@ Mit freundlichen Grüßen`;
 $('kopieren').onclick = async () => { try { await navigator.clipboard.writeText($('brief').value); $('kopiert').textContent = 'Text ist kopiert.'; } catch { $('brief').select(); $('kopiert').textContent = 'Der Text ist markiert. Kopiere ihn mit Strg C oder Cmd C.'; } };
 
 /* ---------- Karte und Vorschläge je Bezirk ---------- */
-let stadtNeu;
-/* Lädt die Karte nicht, wird es alle fünf Sekunden noch einmal versucht */
+/* Die Vorschläge für den Bezirk der ersten Haltestelle stehen schon in der Seite, damit beim Nachladen nichts verrutscht. Lädt die Karte nicht, wird es alle fünf Sekunden noch einmal versucht. Wer vorher einen anderen Bezirk wählt, darf nicht die Liste des alten sehen */
+let stadtNeu, bezirkSelbst = false; $('bezirk').onchange = () => { bezirkSelbst = true; const o = $('orte'); o.style.minHeight = o.offsetHeight + 'px'; o.innerHTML = ''; $('bezirktext').textContent = 'Die Liste erscheint, sobald sie geladen ist.'; };
 const stadtDa = new IntersectionObserver(async e => {
   if (!e.some(q => q.isIntersecting)) return; stadtDa.disconnect(); const T = 'Die Karte lädt nicht. Sie erscheint, sobald die Verbindung wieder da ist.';
-  try { await stadtKarte(); if ($('stadtinfo').textContent === T) $('stadtinfo').textContent = 'Wähle einen Punkt auf der Karte.'; } catch { $('stadtinfo').textContent = T; setTimeout(() => stadtDa.observe($('stadt')), 5000); }
+  try { await stadtKarte(); if ($('stadtinfo').textContent === T) $('stadtinfo').textContent = 'Wähle einen Punkt auf der Karte.'; } catch { $('stadtinfo').textContent = T; setTimeout(() => { stadtDa.observe($('bezirk')); stadtDa.observe($('stadt')); }, 5000); }
 }, { rootMargin: '400px' });
 async function stadtKarte() {
-  const [, L, G, Z] = await Promise.all([bereit(), hole('liste.json'), hole('bezirke.json'), hole('zahlen.json')]), sel = $('bezirk'); let bez = '', nah = -1;
+  const [, L, G, Z] = await Promise.all([begonnen.then(gewaehlt), hole('liste.json'), hole('bezirke.json'), hole('zahlen.json')]), sel = $('bezirk'); let bez = '', nah = -1;
   const rahmen = T => { let a = 1e9, b = 1e9, c = -1e9, d = -1e9; T.forEach(p => { for (let i = 0; i < p.length; i += 2) { a = Math.min(a, p[i]); c = Math.max(c, p[i]); b = Math.min(b, p[i + 1]); d = Math.max(d, p[i + 1]); } }); return [a, b, c, d]; };
   const k = new Karte($('stadt'), k => {
     const c = k.x; c.lineJoin = 'round';
@@ -222,15 +224,15 @@ async function stadtKarte() {
   });
   stadtNeu = () => k.neu();
   const wechsel = sofort => { bez = sel.value; const T = bez ? G.find(g => g[0] === bez)[1] : G.flatMap(g => g[1]); k.zeige(rahmen(T), sofort);
-    $('orte').innerHTML = (bez ? L[bez] : []).map(([i, f]) => { const h = H[i]; return `<li><button type="button" class="link" data-zu="${i}">${esc(name(i))}</button><span>${esc(steigname(i))}</span><span>Rund ${fz(rund(h.alt))} Menschen ab 65 im Umkreis, Bus alle ${Math.min(...h.linien.map(q => q[1]).filter(Boolean))} Minuten${f ? `, Wartefläche ${f} m²` : ''}</span></li>`; }).join('');
-    const q = Z.bezirke[bez]; $('bezirktext').textContent = q ? `Im Bezirk haben ${fz(q[1])} von ${fz(q[0])} ausgewerteten Haltestellen keine Bank, also ${q[2]} von 100.` : '';
+    const liste = (bez ? L[bez] : []).map(([i, f]) => { const h = H[i]; return `<li><button type="button" class="link" data-zu="${i}">${esc(name(i))}</button><span>${esc(steigname(i))}</span><span>Rund ${fz(rund(h.alt))} Menschen ab 65 im Umkreis, Bus alle ${Math.min(...h.linien.map(q => q[1]).filter(Boolean))} Minuten${f ? `, Wartefläche ${f} m²` : ''}</span></li>`; }).join(''); if ($('orte').innerHTML !== liste) $('orte').innerHTML = liste; $('orte').style.minHeight = ''; /* Gleiches bleibt stehen, sonst ginge ein Antippen in genau diesem Moment ins Leere */
+    const q = Z.bezirke[bez], satz = q ? `Im Bezirk haben ${fz(q[1])} von ${fz(q[0])} ausgewerteten Haltestellen keine Bank, also ${q[2]} von 100.` : ''; if ($('bezirktext').textContent !== satz) $('bezirktext').textContent = satz;
     $('ortetext').hidden = !!bez; $('stadt').setAttribute('aria-label', bez ? `Karte von ${bez} mit den fünf Vorschlägen aus der Liste` : 'Karte aller Bushaltestellen in Berlin, die ohne Bank sind hervorgehoben'); };
-  sel.onchange = () => wechsel(); sel.value = ORTE[H[wahl]?.ort]?.[1] || ''; wechsel(true); document.fonts?.load('750 17px Halt').then(() => k.neu());
+  sel.onchange = () => wechsel(); if (!bezirkSelbst) sel.value = ORTE[H[wahl].ort][1]; wechsel(true); document.fonts?.load('750 17px Halt').then(() => k.neu());
   const finde = e => { const r = k.c.getBoundingClientRect(), X = e.clientX - r.left, Y = e.clientY - r.top; let d = 22, t = -1; H.forEach((h, i) => { if (bez && ORTE[h.ort][1] !== bez) return; const [x, y] = k.px(h.x, h.y), q = Math.hypot(x - X, y - Y); if (q < d) { d = q; t = i; } }); return t; };
   const info = i => { nah = i; k.neu(); $('stadtinfo').innerHTML = i < 0 ? 'Wähle einen Punkt auf der Karte.' : `<button type="button" class="link" data-zu="${i}">${esc(name(i))}</button>, ${esc(steigname(i))}: ${['ohne Bank', 'mit Bank', 'unklar'][H[i].bank]}`; };
   k.c.onclick = e => info(finde(e)); k.c.onpointermove = e => { if (e.pointerType === 'mouse') k.c.style.cursor = finde(e) < 0 ? '' : 'pointer'; };
 }
-stadtDa.observe($('stadt'));
+stadtDa.observe($('bezirk')); stadtDa.observe($('stadt'));
 
 /* ---------- Die Reihen: Alle sitzen, dann stehen die ohne Bank auf ---------- */
 if (!ruhig) document.querySelectorAll('.leute').forEach(R => {
@@ -270,5 +272,5 @@ addEventListener('hashchange', ausAdresse);
   figur($('szene').dataset.bank === '1' ? 1 : 0);
   const warte = t => new Promise(r => setTimeout(r, t)); if (!location.hash.includes('halt=')) { await Promise.race([Promise.allSettled(['450', '750'].map(g => document.fonts?.load(g + ' 1em Halt'))), warte(1500)]); await Promise.race([new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))), warte(300)]); await warte(80); }
   try { if (!await ausAdresse()) { await gewaehlt(); } } catch { /* Meldung steht schon da */ }
-  rundgangLink();
+  startFertig(); rundgangLink();
 })();
